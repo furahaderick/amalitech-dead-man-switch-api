@@ -18,10 +18,10 @@ enum MonitorStatus {
 }
 
 model Monitor {
-  id               String   @id @default(cuid())
+  id               String   @id
   timeout          Int
   status           MonitorStatus @default(ACTIVE)
   lastHeartbeatAt  DateTime?
   createdAt        DateTime @default(now())
-  alertEmail       String?
+  alertEmail       String
 }
