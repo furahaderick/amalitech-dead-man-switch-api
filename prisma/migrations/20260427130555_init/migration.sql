@@ -5,5 +5,5 @@ CREATE TABLE "Monitor" (
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "lastHeartbeatAt" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "alertEmail" TEXT
+    "alertEmail" TEXT NOT NULL
 );
