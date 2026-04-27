@@ -21,6 +21,8 @@
 	},
 	"homepage": "https://github.com/furahaderick/amalitech-dead-man-switch-api#readme",
 	"dependencies": {
+		"@prisma/adapter-better-sqlite3": "^7.8.0",
+		"@prisma/client": "^7.8.0",
 		"express": "^5.2.1",
 		"express-async-handler": "^1.2.0",
 		"http-status-codes": "^2.3.0",
