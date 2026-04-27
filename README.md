@@ -1,1 +1,256 @@
-# Pulse-Check Project
+# Pulse-Check-API ("Watchdog" Sentinel)
+
+A Dead Man’s Switch backend API that monitors remote devices by tracking periodic heartbeats and triggering alerts when devices go offline.
+
+---
+
+## 🚀 Overview
+
+This service allows devices to:
+
+* Register themselves with a timeout (eg. 60 seconds)
+* Send periodic heartbeats to stay "alive"
+* Automatically trigger alerts (logs) if they stop communicating
+
+---
+
+## 🧠 Architecture Diagram (Sequence Diagram)
+
+![Pulse-Check-API Architecture Diagram](./public/arch-diagram.png)
+
+---
+
+## ⚙️ Tech Stack
+
+* Node.js (Express)
+* Prisma ORM
+* SQLite (default)
+
+---
+
+## 🛠️ Setup Instructions
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/furahaderick/amalitech-dead-man-switch-api.git
+cd amalitech-dead-man-switch-api
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Setup Environment
+
+Create a `.env` file:
+
+```env
+DATABASE_URL="file:./dev.db"
+```
+
+### 4. Run Database Migration
+
+```bash
+npx prisma migrate dev --name init
+```
+
+### 5. Start Server
+
+```bash
+npm start
+```
+
+Server will run on:
+
+```bash
+http://localhost:3000
+```
+
+---
+
+## 📡 API Documentation
+
+---
+
+### 1. Register Monitor
+
+**POST /monitors**
+
+Creates a new monitor and starts (immediately) its timer.
+
+#### Request Body
+
+```json
+{
+  "id": "DEVICE-123",
+  "timeout": 60,
+  "alert_email": "furahaderick@amalitech.com"
+}
+```
+
+#### Response
+
+```json
+{
+  "message": "Monitor created",
+  "monitor": { ... }
+}
+```
+
+---
+
+### 2. Send Heartbeat
+
+**POST /monitors/{id}/heartbeat**
+
+Resets the timer to prevent alert.
+
+#### Response
+
+```json
+{
+  "message": "Heartbeat received"
+}
+```
+
+#### Errors
+
+* `404 Not Found` → Monitor does not exist
+
+---
+
+### 3. Pause Monitor
+
+**POST /monitors/{id}/pause**
+
+Stops the timer and prevents alerts.
+
+#### Response
+
+```json
+{
+  "message": "Monitor paused"
+}
+```
+
+---
+
+### 4. Get Monitor Status (Developer’s Choice)
+
+**GET /monitors/{id}**
+
+Returns the current state of a monitor.
+
+#### Response
+
+```json
+{
+  "id": "device-123",
+  "status": "ACTIVE",
+  "timeout": 60,
+  "lastHeartbeatAt": "2026-04-27T10:00:00Z"
+}
+```
+
+---
+
+## 🔄 Monitor States
+
+* **ACTIVE** → Timer running, awaiting heartbeat
+* **PAUSED** → Timer stopped, no alerts triggered
+* **DOWN** → Timer expired, alert triggered
+
+---
+
+## 🚨 Alert Mechanism
+
+When a monitor fails to send a heartbeat within the specified timeout:
+
+* The system logs:
+
+```json
+{
+  "ALERT": "DEVICE DEVICE-123 IS DOWN!",
+  "TIME": "<timestamp>"
+}
+```
+
+* Monitor status is updated to `DOWN`
+
+---
+
+## 💡 Developer’s Choice Feature
+
+### Feature: Monitor Status Endpoint
+
+Added:
+
+```bash
+GET /monitors/{id}
+```
+
+### Why?
+
+* Provides visibility into device state
+* Useful for debugging and monitoring dashboards
+* Improves usability of the API (in case of very many devices)
+
+---
+
+## ⚠️ Limitations
+
+* Timers are stored in-memory and will reset if the server restarts
+* Not suitable for distributed systems in current form
+
+### Production Improvements
+
+* Use Redis or a job queue (e.g., BullMQ)
+* Persist timer state externally
+* Add retry logic for alerts
+* Implement authentication
+
+---
+
+## 🧪 Manual Testing Scenarios
+
+1. Create a monitor with short timeout (e.g., 10s)
+2. Do nothing → alert should trigger
+3. Send heartbeat periodically → no alert
+4. Pause monitor → no alert even after timeout
+5. Resume via heartbeat → timer restarts
+
+---
+
+## 📦 Project Structure
+
+```bash
+src/
+├── config/
+├── controllers/
+├── middleware/
+├── routes/
+├── services/
+├── utils/
+├── validators/
+├── app.js
+├── server.js
+```
+
+---
+
+## ✅ Submission Checklist
+
+* Public repository
+* Clean commit history
+* Working server (`npm start`)
+* Architecture diagram included
+* API documentation complete
+
+---
+
+## 👨‍💻 Author
+
+`@furahaderick` Furaha Yves Derick Dukundane
