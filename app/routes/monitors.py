@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from starlette.status import HTTP_404_NOT_FOUND
 
 from app.core.database import get_db, SessionLocal
 from app.models.monitor import Monitor
@@ -36,7 +35,7 @@ def send_heartbeat(id: str, db: Session = Depends(get_db)):
 
     if not monitor:
         raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND, detail="Monitor does not exist"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Monitor does not exist"
         )
 
     heartbeat(db, monitor, SessionLocal)
@@ -50,7 +49,7 @@ def pause_monitor_timer(id: str, db: Session = Depends(get_db)):
 
     if not monitor:
         raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND, detail="Monitor does not exist"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Monitor does not exist"
         )
 
     pause_monitor(db, monitor)
@@ -65,7 +64,7 @@ def check_on_monitor(id: str, db: Session = Depends(get_db)):
 
     if not monitor:
         raise HTTPException(
-            status_code=HTTP_404_NOT_FOUND, detail="Monitor does not exist"
+            status_code=status.HTTP_404_NOT_FOUND, detail="Monitor does not exist"
         )
 
     return monitor
