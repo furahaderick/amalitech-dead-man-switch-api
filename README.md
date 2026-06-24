@@ -8,9 +8,9 @@ A Dead Man’s Switch backend API that monitors remote devices by tracking perio
 
 This service allows devices to:
 
-* Register themselves with a timeout (eg. 60 seconds)
-* Send periodic heartbeats to stay "alive"
-* Automatically trigger alerts (logs) if they stop communicating
+-  Register themselves with a timeout (eg. 60 seconds)
+-  Send periodic heartbeats to stay "alive"
+-  Automatically trigger alerts (logs) if they stop communicating
 
 ---
 
@@ -22,9 +22,9 @@ This service allows devices to:
 
 ## ⚙️ Tech Stack
 
-* Node.js (Express)
-* Prisma ORM
-* SQLite (default)
+-  Python (FastAPI)
+-  SQLAlchemy & Pydantic
+-  SQLite (default)
 
 ---
 
@@ -40,7 +40,7 @@ cd amalitech-dead-man-switch-api
 ### 2. Install Dependencies
 
 ```bash
-npm install
+pip install -r requirements.txt
 ```
 
 ### 3. Setup Environment
@@ -48,25 +48,19 @@ npm install
 Create a `.env` file:
 
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="sqlite:///./pulsecheck.db"
 ```
 
-### 4. Run Database Migration
+### 4. Start Server
 
 ```bash
-npx prisma migrate dev --name init
-```
-
-### 5. Start Server
-
-```bash
-npm start
+uvicorn main:app
 ```
 
 Server will run on:
 
 ```bash
-http://localhost:3000
+http://localhost:8000
 ```
 
 ---
@@ -85,9 +79,9 @@ Creates a new monitor and starts (immediately) its timer.
 
 ```json
 {
-  "id": "DEVICE-123",
-  "timeout": 60,
-  "alert_email": "furahaderick@amalitech.com"
+	"id": "DEVICE-123",
+	"timeout": 60,
+	"alert_email": "furahaderick@amalitech.com"
 }
 ```
 
@@ -112,13 +106,13 @@ Resets the timer to prevent alert.
 
 ```json
 {
-  "message": "Heartbeat received"
+	"message": "Heartbeat received"
 }
 ```
 
 #### Errors
 
-* `404 Not Found` → Monitor does not exist
+-  `404 Not Found` → Monitor does not exist
 
 ---
 
@@ -132,7 +126,7 @@ Stops the timer and prevents alerts.
 
 ```json
 {
-  "message": "Monitor paused"
+	"message": "Monitor paused"
 }
 ```
 
@@ -148,10 +142,10 @@ Returns the current state of a monitor.
 
 ```json
 {
-  "id": "device-123",
-  "status": "ACTIVE",
-  "timeout": 60,
-  "lastHeartbeatAt": "2026-04-27T10:00:00Z"
+	"id": "device-123",
+	"status": "ACTIVE",
+	"timeout": 60,
+	"lastHeartbeatAt": "2026-04-27T10:00:00Z"
 }
 ```
 
@@ -159,9 +153,9 @@ Returns the current state of a monitor.
 
 ## 🔄 Monitor States
 
-* **ACTIVE** → Timer running, awaiting heartbeat
-* **PAUSED** → Timer stopped, no alerts triggered
-* **DOWN** → Timer expired, alert triggered
+-  **ACTIVE** → Timer running, awaiting heartbeat
+-  **PAUSED** → Timer stopped, no alerts triggered
+-  **DOWN** → Timer expired, alert triggered
 
 ---
 
@@ -169,16 +163,16 @@ Returns the current state of a monitor.
 
 When a monitor fails to send a heartbeat within the specified timeout:
 
-* The system logs:
+-  The system logs:
 
 ```json
 {
-  "ALERT": "DEVICE DEVICE-123 IS DOWN!",
-  "TIME": "<timestamp>"
+	"ALERT": "DEVICE DEVICE-123 IS DOWN!",
+	"TIME": "<timestamp>"
 }
 ```
 
-* Monitor status is updated to `DOWN`
+-  Monitor status is updated to `DOWN`
 
 ---
 
@@ -194,23 +188,23 @@ GET /monitors/{id}
 
 ### Why?
 
-* Provides visibility into device state
-* Useful for debugging and monitoring dashboards
-* Improves usability of the API (in case of very many devices)
+-  Provides visibility into device state
+-  Useful for debugging and monitoring dashboards
+-  Improves usability of the API (in case of very many devices)
 
 ---
 
 ## ⚠️ Limitations
 
-* Timers are stored in-memory and will reset if the server restarts
-* Not suitable for distributed systems in current form
+-  Timers are stored in-memory and will reset if the server restarts
+-  Not suitable for distributed systems in current form
 
 ### Production Improvements
 
-* Use Redis or a job queue (e.g., BullMQ)
-* Persist timer state externally
-* Add retry logic for alerts
-* Implement authentication
+-  Use Redis or a job queue (e.g., BullMQ)
+-  Persist timer state externally
+-  Add retry logic for alerts
+-  Implement authentication
 
 ---
 
@@ -227,27 +221,33 @@ GET /monitors/{id}
 ## 📦 Project Structure
 
 ```bash
-src/
-├── config/
-├── controllers/
-├── middleware/
-├── routes/
-├── services/
-├── utils/
-├── validators/
-├── app.js
-├── server.js
+(project-root)/
+├── app/
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── database.py
+│   │   └── timer_manager.py
+│   ├── models/
+│   │   └── monitor.py
+│   ├── routes/
+│   │   └── monitors.py
+│   ├── schemas/
+│   │   └── monitor.py
+│   └── services/
+│       ├── alert_service.py
+│       └── monitor_service.py
+└── main.py
 ```
 
 ---
 
 ## ✅ Submission Checklist
 
-* Public repository
-* Clean commit history
-* Working server (`npm start`)
-* Architecture diagram included
-* API documentation complete
+-  Public repository
+-  Clean commit history
+-  Working server (`uvicorn main:app`)
+-  Architecture diagram included
+-  API documentation complete
 
 ---
 
