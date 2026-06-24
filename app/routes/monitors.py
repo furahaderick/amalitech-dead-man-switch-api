@@ -10,7 +10,11 @@ from app.services.monitor_service import create_monitor, heartbeat, pause_monito
 router = APIRouter(prefix="/api/v1/monitors", tags=["Monitor Management"])
 
 
-@router.post("", response_model=MonitorResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=dict[str, str | MonitorResponse],
+    status_code=status.HTTP_201_CREATED,
+)
 def register_new_monitor(payload: MonitorCreate, db: Session = Depends(get_db)):
     # Check for duplicate monitor
     existing_monitor = db.get(Monitor, payload.id)
